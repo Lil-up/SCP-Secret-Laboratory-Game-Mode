@@ -12,3 +12,23 @@ backups/
 .env.*
 owner.txt
 *.log
+
+# Local server data, credentials and archives
+LabAPI/
+ServerLogs/
+LocalAdminLogs/
+logs/
+*.txt
+*.yaml
+*.yml
+!/Modes/Classic/classic.yml
+!/Modes/Blackout/blackout.yml
+*.key
+*.pem
+*.pfx
+*.p12
+*.tar
+*.tar.gz
+*.zip
+*.bak
+*.local

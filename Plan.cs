@@ -18,12 +18,44 @@ namespace WWQ
         public static bool Allowed(string role) => Scps.Contains(role) ||
             new[]{"d","scientist","guard","chaos"}.Contains(role);
 
-        public Dictionary<string,string> Make(string[] users, Random rng)
+        readonly Dictionary<string,string> confirmed = new Dictionary<string,string>();
+
+        public void Assign(string user, string role, bool optedOut, bool confirm)
+        {
+            bool needsConfirmation = optedOut && Scps.Contains(role);
+            if(needsConfirmation && !confirm)
+                throw new ArgumentException("Гравець відмовився від SCP. Підтвердь призначення через ms assign ID role confirm.");
+            Unassign(user);
+            Pins[user] = role;
+            if(needsConfirmation) confirmed[user] = role;
+        }
+
+        public void Unassign(string user) {
+            Pins.Remove(user);
+            confirmed.Remove(user);
+        }
+
+        public void Clear() {
+            Pins.Clear();
+            confirmed.Clear();
+            Selected = Array.Empty<string>();
+        }
+
+        public bool MayAssignScp(string user, string role, ISet<string> optedOut) =>
+            !optedOut.Contains(user) ||
+            (Pins.TryGetValue(user, out var pin) && pin == role &&
+             confirmed.TryGetValue(user, out var approved) && approved == role);
+
+        public Dictionary<string,string> Make(string[] users, Random rng, ISet<string> optedOut = null)
         {
             if(users.Length<2) throw new ArgumentException("Потрібно мінімум 2 гравці.");
             if(Counts.Length!=4 || Counts.Any(x=>x<0||x>255) || Counts[0]>Scps.Length ||
                Counts.Sum()>users.Length) throw new ArgumentException("Перевір кількість ролей та гравців.");
             if(Pins.Keys.Except(users).Any()) throw new ArgumentException("Призначений гравець вийшов. Виконай ms clear.");
+            optedOut ??= new HashSet<string>();
+            foreach(var pin in Pins)
+                if(Scps.Contains(pin.Value) && !MayAssignScp(pin.Key, pin.Value, optedOut))
+                    throw new ArgumentException($"Гравець відмовився від SCP-{pin.Value}. Повтори ms assign ID {pin.Value} confirm або зніми призначення.");
             var specific=Pins.Values.Where(Scps.Contains).ToArray();
             if(specific.Length!=specific.Distinct().Count()) throw new ArgumentException("Один SCP призначений двічі.");
             var chosen=Selected.Union(specific).ToList();
@@ -38,7 +70,17 @@ namespace WWQ
                 throw new ArgumentException("Потрібні дві протилежні сторони.");
             foreach(var r in Pins.Values) if(!pool.Remove(r)) throw new ArgumentException("Призначень більше, ніж місць для "+r);
             var output=new Dictionary<string,string>(Pins);
-            foreach(var u in users.Where(x=>!Pins.ContainsKey(x))) {
+            var eligible = users.Where(u => !Pins.ContainsKey(u) && !optedOut.Contains(u)).ToList();
+            var remaining = pool.Where(Scps.Contains).ToArray();
+            if(eligible.Count < remaining.Length)
+                throw new ArgumentException($"Недостатньо вільних гравців без відмови від SCP. Потрібно {remaining.Length}, доступно {eligible.Count}.");
+            foreach(var scp in remaining) {
+                int index = rng.Next(eligible.Count);
+                output.Add(eligible[index], scp);
+                eligible.RemoveAt(index);
+                pool.Remove(scp);
+            }
+            foreach(var u in users.Where(x=>!output.ContainsKey(x))) {
                 int i=rng.Next(pool.Count);
                 output.Add(u,pool[i]); pool.RemoveAt(i);
             }

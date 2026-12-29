@@ -1,4 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
-<ItemGroup><Compile Include="../Plan.cs" Link="Plan.cs" /></ItemGroup>
+<ItemGroup>
+  <Compile Include="../RoundCycle.cs" Link="RoundCycle.cs" />
+  <Compile Include="../Plugin.cs" Link="Plugin.cs" />
+  <Compile Include="../LobbyController.cs" Link="LobbyController.cs" />
+  <Compile Include="../LobbySettings.cs" Link="LobbySettings.cs" />
+  <Compile Include="../Modes/GameMode.cs" Link="GameMode.cs" />
+  <Compile Include="../Modes/Classic/ClassicMode.cs" Link="ClassicMode.cs" />
+
+  <Compile Include="../Plan.cs" Link="Plan.cs" />
+  <Compile Include="../LobbyUi.cs" Link="LobbyUi.cs" />
+  <Compile Include="../LobbyVisibility.cs" Link="LobbyVisibility.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutRules.cs" Link="BlackoutRules.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutFlashlightVisibility.cs" Link="BlackoutFlashlightVisibility.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutHud.cs" Link="BlackoutHud.cs" />
+</ItemGroup>
 </Project>

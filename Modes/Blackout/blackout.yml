@@ -1,0 +1,23 @@
+duration_seconds: 1200
+initial_charge: 100
+flashlight_seconds: 300
+battery_restore: 50
+hide_flashlights_from_scp939: true
+allow_keycard_upgrades: true
+starting_batteries: 1
+batteries_per_player: 3
+battery_spawn_lcz_percent: 50
+battery_spawn_hcz_percent: 35
+battery_spawn_ez_percent: 15
+scp939_count: 1
+light_order:
+- LightContainment
+- HeavyContainment
+- Entrance
+show_hud: true
+hud_size: 22
+title_color: '#F5AB42'
+text_color: '#FFFFFF'
+good_color: '#4ADE80'
+low_color: '#FACC15'
+critical_color: '#EF4444'
