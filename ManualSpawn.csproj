@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Managed>$(HOME)/Servers/scpsl/SCPSL_Data/Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(Managed)/CommandSystem*.dll;$(Managed)/Assembly-CSharp-firstpass*.dll;$(Managed)/NorthwoodLib*.dll;$(Managed)/LabApi.dll;$(Managed)/Assembly-CSharp.dll;$(Managed)/UnityEngine.CoreModule.dll;$(Managed)/UnityEngine.dll;$(Managed)/Mirror.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>
