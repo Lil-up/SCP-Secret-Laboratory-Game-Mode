@@ -12,10 +12,25 @@
 
 | Mode | Description | Goal | Selection / start | Roles | Special rules | Victory | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Classic | Native round with a manual roster | Complete the native faction objective | `ms mode classic` → `ms start` | SCPs 049/096/106/173/939, guards, scientists, Chaos, Class-D | Manual or random roster, native loadout and reinforcements | Native RoundSummary | Base mode |
-| Blackout | Dark facility survival | Restore 3 stations and escape | `ms mode blackout` → `ms start` | Class-D, SCP-939 · optional Facility Support | Batteries, Stunner, power progression, gated escape | Individual escapes · humans win if anyone escapes | Beta |
-| Zombie Apocalypse | Infection survival | Escape before conversion or timeout | `ms mode zombie` → `ms start` | Class-D, SCP-049-2 | Preparation, infection, cures, respawn waves, outages | Humans win if anyone escapes · otherwise zombies | Beta |
-| Upgrader | Classic round with item economy | Play the native objective and upgrade gear | `ms mode upgrader` → `ms start` | Same roster as Classic | Five SCP-914 exchanges, rare and custom items | Native RoundSummary | Experimental beta |
+| Classic | Native round with a manual roster | Complete the native faction objective | [Commands](#mode-commands) | SCPs 049/096/106/173/939, guards, scientists, Chaos, Class-D | Manual or random roster, native loadout and reinforcements | Native RoundSummary | Base mode |
+| Blackout | Dark facility survival | Restore 3 stations and escape | [Commands](#mode-commands) | Class-D, SCP-939 · optional Facility Support | Batteries, Stunner, power progression, gated escape | Individual escapes · humans win if anyone escapes | Beta |
+| Zombie Apocalypse | Infection survival | Escape before conversion or timeout | [Commands](#mode-commands) | Class-D, SCP-049-2 | Preparation, infection, cures, respawn waves, outages | Humans win if anyone escapes · otherwise zombies | Beta |
+| Upgrader | Classic round with item economy | Play the native objective and upgrade gear | [Commands](#mode-commands) | Same roster as Classic | Five SCP-914 exchanges, rare and custom items | Native RoundSummary | Experimental beta |
+
+<a id="mode-commands"></a>
+
+**Mode selection and start**
+
+Choose one mode, then enter `ms start`.
+
+```text
+ms mode classic
+ms mode blackout
+ms mode zombie
+ms mode upgrader
+
+ms start
+```
 
 <a id="quick-start"></a>
 
