@@ -35,3 +35,20 @@ logs/
 *.local
 !/Modes/Blackout/Support/support.yml
 !/Modes/Upgrader/*.yml
+
+# Public example only. Runtime configuration and credentials stay local.
+!/docs/config.example.yml
+*.log.*
+*.dmp
+core
+core.*
+*.7z
+*.gz
+*.rar
+*.sqlite
+*.sqlite3
+*.db
+*.credential
+*.credentials
+id_rsa
+id_ed25519
