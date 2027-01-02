@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <Version>0.4.0-beta.1</Version>
-    <AssemblyVersion>0.4.0.1</AssemblyVersion>
-    <FileVersion>0.4.0.1</FileVersion>
+    <Version>0.5.0-beta.1</Version>
+    <AssemblyVersion>0.5.0.1</AssemblyVersion>
+    <FileVersion>0.5.0.1</FileVersion>
     <LangVersion>latest</LangVersion>
     <Managed>$(HOME)/Servers/scpsl/SCPSL_Data/Managed</Managed>
   </PropertyGroup>

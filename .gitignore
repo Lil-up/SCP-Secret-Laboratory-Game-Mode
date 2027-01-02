@@ -34,3 +34,4 @@ logs/
 *.bak
 *.local
 !/Modes/Blackout/Support/support.yml
+!/Modes/Upgrader/*.yml

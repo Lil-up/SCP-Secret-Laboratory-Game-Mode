@@ -1,0 +1,193 @@
+items:
+- id: 'super_medkit'
+  name: 'Super Medkit'
+  value: 600
+  base_type: 'Medkit'
+  category: 'medical'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Full heal'
+  duration: 0
+  cooldown: 0
+  amount: 100
+- id: 'energy_shot'
+  name: 'Energy Shot'
+  value: 700
+  base_type: 'Adrenaline'
+  category: 'medical'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Unlimited stamina'
+  duration: 30
+  cooldown: 0
+  amount: 0
+- id: 'ghost_light'
+  name: 'Ghost Light'
+  value: 750
+  base_type: 'Flashlight'
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Hidden from SCP-939'
+  duration: 0
+  cooldown: 0
+  amount: 0
+- id: 'lucky_coin'
+  name: 'Lucky Coin'
+  value: 790
+  base_type: 'Coin'
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Next risky upgrade bonus'
+  duration: 0
+  cooldown: 0
+  amount: 10
+- id: 'stunner'
+  name: 'Stunner'
+  value: 1200
+  base_type: 'GunCOM15'
+  category: 'special_weapon'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Immobilize SCP'
+  duration: 5
+  cooldown: 60
+  amount: 5
+- id: 'regeneration'
+  name: 'Regeneration'
+  value: 1400
+  base_type: 'Painkillers'
+  category: 'medical'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'HP per second'
+  duration: 60
+  cooldown: 0
+  amount: 2
+- id: 'skeleton_key'
+  name: 'Skeleton Key'
+  value: 1500
+  base_type: 'KeycardJanitor'
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Open door or lock with K'
+  duration: 15
+  cooldown: 30
+  amount: 3
+- id: 'flash_shield'
+  name: 'Flash Shield'
+  value: 1800
+  base_type: 'GrenadeFlash'
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Damage protection'
+  duration: 5
+  cooldown: 0
+  amount: 0
+- id: 'vampire_rifle'
+  name: 'Vampire Rifle'
+  value: 3000
+  base_type: 'GunE11SR'
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Heal percent of damage dealt'
+  duration: 0
+  cooldown: 0
+  amount: 20
+- id: 'phantom'
+  name: 'Phantom'
+  value: 3500
+  base_type: 'SCP268'
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Invisibility'
+  duration: 20
+  cooldown: 90
+  amount: 0
+- id: 'second_life'
+  name: 'Second Life'
+  value: 3900
+  base_type: 'SCP500'
+  category: 'medical'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Survive lethal damage'
+  duration: 0
+  cooldown: 0
+  amount: 50
+- id: 'dragon_lore'
+  name: 'Dragon Lore'
+  value: 5000
+  base_type: 'GunRevolver'
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Powerful shot'
+  duration: 0
+  cooldown: 10
+  amount: 300
+- id: 'zeus'
+  name: 'Zeus'
+  value: 6500
+  base_type: 'MicroHID'
+  category: 'special_weapon'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Extra finite energy capacity'
+  duration: 0
+  cooldown: 0
+  amount: 1
+- id: 'immortality'
+  name: 'Immortality'
+  value: 8000
+  base_type: 'SCP500'
+  category: 'medical'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Damage protection'
+  duration: 15
+  cooldown: 0
+  amount: 0
+- id: 'midas_touch'
+  name: 'Midas Touch'
+  value: 10000
+  base_type: 'Coin'
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Guaranteed upgrade up to x5'
+  duration: 0
+  cooldown: 0
+  amount: 5
+- id: 'insurance'
+  name: 'Insurance'
+  value: 900
+  base_type: 'Coin'
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: false
+  description: 'Protect another item on failure'
+  duration: 0
+  cooldown: 0
+  amount: 0

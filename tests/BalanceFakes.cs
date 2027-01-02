@@ -3,7 +3,7 @@ namespace CustomPlayerEffects { class MovementBoost : Effect {} }
 namespace PlayerRoles.PlayableScps.Scp939
 {
     enum Scp939DamageType { None, Claw, LungeTarget, LungeSecondary }
-    class Scp939DamageHandler
+    class Scp939DamageHandler : PlayerStatsSystem.DamageHandlerBase
     {
         public float Damage {get;set;}
         public Scp939DamageType Scp939DamageType {get;set;}

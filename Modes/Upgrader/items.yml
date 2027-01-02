@@ -1,0 +1,640 @@
+items:
+- id: 'None'
+  name: 'None'
+  value: 0
+  category: 'technical'
+  input: false
+  output: false
+  natural_spawn: false
+  ammo_pack: 0
+  notes: 'Sentinel; no item'
+- id: 'KeycardJanitor'
+  name: 'Janitor Keycard'
+  value: 50
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardScientist'
+  name: 'Scientist Keycard'
+  value: 100
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardResearchCoordinator'
+  name: 'Research Coordinator Keycard'
+  value: 150
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardZoneManager'
+  name: 'Zone Manager Keycard'
+  value: 200
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardGuard'
+  name: 'Guard Keycard'
+  value: 230
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardMTFPrivate'
+  name: 'MTF Private Keycard'
+  value: 300
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardContainmentEngineer'
+  name: 'Containment Engineer Keycard'
+  value: 350
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardMTFOperative'
+  name: 'MTF Operative Keycard'
+  value: 420
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardMTFCaptain'
+  name: 'MTF Captain Keycard'
+  value: 600
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardFacilityManager'
+  name: 'Facility Manager Keycard'
+  value: 720
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardChaosInsurgency'
+  name: 'Chaos Insurgency Keycard'
+  value: 550
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'KeycardO5'
+  name: 'O5 Keycard'
+  value: 1000
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Radio'
+  name: 'Radio'
+  value: 40
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunCOM15'
+  name: 'COM-15'
+  value: 150
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Medkit'
+  name: 'Medkit'
+  value: 75
+  category: 'medical'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Flashlight'
+  name: 'Flashlight'
+  value: 25
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'MicroHID'
+  name: 'Micro H.I.D.'
+  value: 2500
+  category: 'special_weapon'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP500'
+  name: 'SCP-500'
+  value: 800
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP207'
+  name: 'SCP-207'
+  value: 450
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Ammo12gauge'
+  name: '12 Gauge (20)'
+  value: 90
+  category: 'ammo'
+  input: false
+  output: true
+  natural_spawn: true
+  ammo_pack: 20
+  notes: 'Native item'
+- id: 'GunE11SR'
+  name: 'E-11-SR'
+  value: 650
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunCrossvec'
+  name: 'Crossvec'
+  value: 350
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Ammo556x45'
+  name: '5.56x45mm (20)'
+  value: 55
+  category: 'ammo'
+  input: false
+  output: true
+  natural_spawn: true
+  ammo_pack: 20
+  notes: 'Native item'
+- id: 'GunFSP9'
+  name: 'FSP-9'
+  value: 250
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunLogicer'
+  name: 'Logicer'
+  value: 850
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GrenadeHE'
+  name: 'HE Grenade'
+  value: 220
+  category: 'grenade'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GrenadeFlash'
+  name: 'Flashbang'
+  value: 90
+  category: 'grenade'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Ammo44cal'
+  name: '.44 Caliber (20)'
+  value: 95
+  category: 'ammo'
+  input: false
+  output: true
+  natural_spawn: true
+  ammo_pack: 20
+  notes: 'Native item'
+- id: 'Ammo762x39'
+  name: '7.62x39mm (20)'
+  value: 65
+  category: 'ammo'
+  input: false
+  output: true
+  natural_spawn: true
+  ammo_pack: 20
+  notes: 'Native item'
+- id: 'Ammo9x19'
+  name: '9x19mm (20)'
+  value: 35
+  category: 'ammo'
+  input: false
+  output: true
+  natural_spawn: true
+  ammo_pack: 20
+  notes: 'Native item'
+- id: 'GunCOM18'
+  name: 'COM-18'
+  value: 220
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP018'
+  name: 'SCP-018'
+  value: 700
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP268'
+  name: 'SCP-268'
+  value: 950
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Adrenaline'
+  name: 'Adrenaline'
+  value: 175
+  category: 'medical'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Painkillers'
+  name: 'Painkillers'
+  value: 35
+  category: 'medical'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Coin'
+  name: 'Coin'
+  value: 10
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'ArmorLight'
+  name: 'Light Armor'
+  value: 125
+  category: 'armor'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'ArmorCombat'
+  name: 'Combat Armor'
+  value: 300
+  category: 'armor'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'ArmorHeavy'
+  name: 'Heavy Armor'
+  value: 600
+  category: 'armor'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunRevolver'
+  name: 'Revolver'
+  value: 450
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunAK'
+  name: 'AK'
+  value: 500
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunShotgun'
+  name: 'Shotgun'
+  value: 680
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP330'
+  name: 'SCP-330 Candy Bag'
+  value: 250
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Output contains one standard candy'
+- id: 'SCP2176'
+  name: 'SCP-2176'
+  value: 380
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP244a'
+  name: 'SCP-244-A'
+  value: 425
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP244b'
+  name: 'SCP-244-B'
+  value: 425
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP1853'
+  name: 'SCP-1853'
+  value: 380
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'ParticleDisruptor'
+  name: 'Particle Disruptor'
+  value: 3500
+  category: 'special_weapon'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunCom45'
+  name: 'COM-45'
+  value: 900
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP1576'
+  name: 'SCP-1576'
+  value: 220
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Jailbird'
+  name: 'Jailbird'
+  value: 4000
+  category: 'special_weapon'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'AntiSCP207'
+  name: 'Anti-SCP-207'
+  value: 500
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunFRMG0'
+  name: 'FR-MG-0'
+  value: 3000
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunA7'
+  name: 'A7'
+  value: 750
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Lantern'
+  name: 'Lantern'
+  value: 45
+  category: 'utility'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'SCP1344'
+  name: 'SCP-1344'
+  value: 800
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'Snowball'
+  name: 'Snowball'
+  value: 15
+  category: 'seasonal'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Conditional: only if registered with a valid pickup prefab'
+- id: 'Coal'
+  name: 'Coal'
+  value: 20
+  category: 'seasonal'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Conditional: only if registered with a valid pickup prefab'
+- id: 'SpecialCoal'
+  name: 'Special Coal'
+  value: 200
+  category: 'seasonal'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Conditional: only if registered with a valid pickup prefab'
+- id: 'SCP1507Tape'
+  name: 'SCP-1507 Tape'
+  value: 350
+  category: 'seasonal'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Conditional: only if registered with a valid pickup prefab'
+- id: 'DebugRagdollMover'
+  name: 'Debug Ragdoll Mover'
+  value: 0
+  category: 'technical'
+  input: false
+  output: false
+  natural_spawn: false
+  ammo_pack: 0
+  notes: 'Developer tool; excluded'
+- id: 'SurfaceAccessPass'
+  name: 'Surface Access Pass'
+  value: 250
+  category: 'keycard'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Native item'
+- id: 'GunSCP127'
+  name: 'SCP-127'
+  value: 1200
+  category: 'firearm'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Conditional: only if registered with a valid pickup prefab'
+- id: 'KeycardCustomTaskForce'
+  name: 'Custom Task Force Keycard'
+  value: 450
+  category: 'keycard'
+  input: true
+  output: false
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Requires native card customization; input only'
+- id: 'KeycardCustomSite02'
+  name: 'Custom Site-02 Keycard'
+  value: 400
+  category: 'keycard'
+  input: true
+  output: false
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Requires native card customization; input only'
+- id: 'KeycardCustomManagement'
+  name: 'Custom Management Keycard'
+  value: 700
+  category: 'keycard'
+  input: true
+  output: false
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Requires native card customization; input only'
+- id: 'KeycardCustomMetalCase'
+  name: 'Custom Metal Case Keycard'
+  value: 800
+  category: 'keycard'
+  input: true
+  output: false
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Requires native card customization; input only'
+- id: 'MarshmallowItem'
+  name: 'Marshmallow'
+  value: 20
+  category: 'seasonal'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Conditional: only if registered with a valid pickup prefab'
+- id: 'SCP1509'
+  name: 'SCP-1509'
+  value: 1700
+  category: 'scp'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Conditional: only if registered with a valid pickup prefab'
+- id: 'Scp021J'
+  name: 'SCP-021-J'
+  value: 250
+  category: 'seasonal'
+  input: true
+  output: true
+  natural_spawn: true
+  ammo_pack: 0
+  notes: 'Conditional: only if registered with a valid pickup prefab'

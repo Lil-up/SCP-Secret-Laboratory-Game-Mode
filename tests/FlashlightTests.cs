@@ -17,11 +17,11 @@ namespace InventorySystem.Items.ToggleableLights
 
 namespace LabApi.Features.Wrappers
 {
-    class Item { public ushort Serial; public ItemType Type {get;set;} public bool IsDestroyed { get; set; } }
+    partial class Item { public ushort Serial; public ItemType Type {get;set;} public bool IsDestroyed { get; set; } }
     class FlashlightItem : Item
     {
         internal class Native { public bool IsEmittingLight; }
-        public readonly Native Base = new();
+        public new readonly Native Base = new();
         public int Broadcasts;
         public bool IsEmitting
         {

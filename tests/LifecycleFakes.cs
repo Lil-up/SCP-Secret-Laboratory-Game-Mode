@@ -81,8 +81,11 @@ namespace LabApi.Loader
         public static WWQ.Modes.ZombieApocalypse.ZombieConfig ZombieOverride;
         public static WWQ.Modes.Blackout.BlackoutConfig BlackoutOverride;
         public static WWQ.Modes.Blackout.Support.SupportConfig SupportOverride = null;
+        public static WWQ.Modes.Upgrader.UpgraderConfig UpgraderOverride;
+        public static WWQ.Modes.Upgrader.ItemCatalogConfig ItemCatalogOverride;
+        public static WWQ.Modes.Upgrader.CustomCatalogConfig CustomCatalogOverride;
         public static bool TryLoadConfig<T>(WWQ.Manual plugin,string file,out T config) where T:new()
-        { config = ZombieOverride is T custom ? custom : BlackoutOverride is T dark ? dark : SupportOverride is T support ? support : new T(); return true; }
+        { config = ZombieOverride is T custom ? custom : BlackoutOverride is T dark ? dark : SupportOverride is T support ? support : UpgraderOverride is T upgrader ? upgrader : ItemCatalogOverride is T items ? items : CustomCatalogOverride is T customItems ? customItems : new T(); return true; }
     }
 }
 namespace PlayerRoles

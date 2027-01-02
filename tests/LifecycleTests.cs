@@ -48,7 +48,7 @@ internal static class LifecycleTests
         LabApi.Loader.ConfigurationLoader.SupportOverride = new WWQ.Modes.Blackout.Support.SupportConfig { FacilitySupportEnabled=enableSupport };
         var blackout = new BlackoutMode(plugin);
         LabApi.Loader.ConfigurationLoader.SupportOverride=null;
-        var registry = new ModeRegistry(new ClassicMode(plugin), blackout, new WWQ.Modes.ZombieApocalypse.ZombieMode(plugin));
+        var registry = new ModeRegistry(new ClassicMode(plugin), blackout, new WWQ.Modes.ZombieApocalypse.ZombieMode(plugin), new WWQ.Modes.Upgrader.UpgraderMode(plugin));
         int darkStarts=0;
         var gate = new Elevator(Interactables.Interobjects.ElevatorGroup.GateB);
         Elevator.List.Add(gate);
@@ -106,6 +106,7 @@ internal static class LifecycleTests
             Check(late.IsGodModeEnabled && late.Role==RoleTypeId.Tutorial && late.Hint!=null, "late join");
             bool zombie = round is 0 or 3 or 11 or 12;
             bool dark = round is 5 or 7 or 8 or 9;
+            bool upgrader = round is 1 or 6 or 10;
             if (zombie)
             {
                 Check(plugin.Run(["mode","list"]).Contains("Zombie Apocalypse"),"mode list");
@@ -120,8 +121,9 @@ internal static class LifecycleTests
                 Check(plugin.Run(["info"]).Contains("1=d"),"manual human");
             }
             if (dark) plugin.Run(["mode","blackout"]);
+            if (upgrader) plugin.Run(["mode","upgrader"]);
             ServerEvents.WaitingForPlayers();
-            Check(registry.Selected.Name==(dark?"Blackout":zombie?"Zombie Apocalypse":"Classic") && !Voice(first,second), "duplicate waiting ignored");
+            Check(registry.Selected.Name==(dark?"Blackout":zombie?"Zombie Apocalypse":upgrader?"Upgrader":"Classic") && !Voice(first,second), "duplicate waiting ignored");
             if (round!=2)
             {
                 plugin.Run(["start"]);
@@ -131,7 +133,8 @@ internal static class LifecycleTests
                 ServerEvents.RoundStarted();
                 ServerEvents.RoundStarted();
                 Check(Player.List.All(p=>p.Role!=RoleTypeId.Tutorial) && first.Team!=Team.SCPs, "ms start after restart");
-                Check(dark ? PlayerEvents.DryFiredWeapon?.GetInvocationList().Length == 1 : PlayerEvents.DryFiredWeapon == null, "Stunner only in Blackout");
+                Check(dark || upgrader ? PlayerEvents.DryFiredWeapon?.GetInvocationList().Length == 1 : PlayerEvents.DryFiredWeapon == null, "Stunner isolated to Blackout/Upgrader");
+                Check((Scp914Events.ProcessingPlayer!=null)==upgrader && Decontamination.Offset==(upgrader?-600:0),"Upgrader isolated");
                 if (dark)
                 {
                     darkStarts++;
@@ -185,7 +188,7 @@ internal static class LifecycleTests
                         ServerEvents.RoundEnding==null && WarheadEvents.Starting==null,"disable in preparation");
                     break;
                 }
-                if (round!=5 && round!=0) ServerEvents.RoundEnded(new());
+                if (round!=5 && round!=0 && round!=6) ServerEvents.RoundEnded(new());
             }
             // rr from the lobby or during a round can skip RoundEnded.
             ServerEvents.RoundRestarted();
@@ -202,7 +205,7 @@ internal static class LifecycleTests
             Check(!Round.IsLocked && !Server.FriendlyFire && PlayerEvents.Hurt==null &&
                 ServerEvents.GeneratorActivated==null && ServerEvents.RoundEnding==null &&
                 PlayerEvents.DryFiredWeapon==null && Scp939Events.Lunging==null &&
-                Scp914Events.ProcessingPickup==null && Scp079Events.Recontaining==null && Map.RoomLights[0].LightsEnabled, "mode cleanup including rr");
+                Scp914Events.ProcessingPickup==null && Scp914Events.ProcessingPlayer==null && Decontamination.Offset==0 && Scp079Events.Recontaining==null && Map.RoomLights[0].LightsEnabled, "mode cleanup including rr");
             Check(!Round.IsLobbyLocked && Sync.DefinedSettings.SequenceEqual(new[]{other}) &&
                 PlayerEvents.ReceivingVoiceMessage==null && Sync.ServerOnSettingValueReceived==null,
                 "no re-entry before scene replacement");

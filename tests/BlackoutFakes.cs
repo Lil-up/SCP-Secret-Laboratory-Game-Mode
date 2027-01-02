@@ -9,7 +9,7 @@ using LabApi.Events.Arguments.WarheadEvents;
 using InventorySystem.Items;
 using InventorySystem.Items.Pickups;
 
-namespace InventorySystem.Items { class ItemBase { public ItemType ItemTypeId {get;set;} public ushort ItemSerial {get;set;} } }
+namespace InventorySystem.Items { class ItemBase { public object PickupDropModel=new(); public bool AllowEquip=>true; public bool CountsTowardsCategoryLimit=>true; public ItemCategory Category=>ItemCategory.Medical; public LabApi.Features.Wrappers.Item Wrapped; public ItemType ItemTypeId {get;set;} public ushort ItemSerial {get;set;} } }
 namespace InventorySystem.Items.Pickups { class ItemPickupBase {} }
 namespace InventorySystem
 {
@@ -104,14 +104,14 @@ namespace LabApi.Features.Wrappers
 {
     using Interactables.Interobjects;
     using Interactables.Interobjects.DoorUtils;
-    class ElevatorDoor
+    class ElevatorDoor() : Door(0)
     {
-        public bool IsDestroyed {get;set;}
+        public new bool IsDestroyed {get;set;}
         static uint nextId;
-        public Mirror.NetworkIdentity Base {get;} = new(){netId=++nextId};
-        public DoorLockReason LockReason {get;set;}
-        public ushort ActiveLocks=>(ushort)LockReason;
-        public void Lock(DoorLockReason bit, bool enabled) => LockReason = enabled ? LockReason | bit : LockReason & ~bit;
+        public new Mirror.NetworkIdentity Base {get;} = new(){netId=++nextId};
+        public new DoorLockReason LockReason {get;set;}
+        public override ushort ActiveLocks=>(ushort)LockReason;
+        public override void Lock(DoorLockReason bit, bool enabled) => LockReason = enabled ? LockReason | bit : LockReason & ~bit;
     }
     class Elevator(ElevatorGroup group)
     {

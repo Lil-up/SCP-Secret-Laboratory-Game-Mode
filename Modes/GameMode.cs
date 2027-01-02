@@ -25,6 +25,7 @@ namespace WWQ.Modes
         internal virtual void ValidateStart() { }
         internal virtual void Start(Player[] players) { }
         internal virtual void Tick() { }
+        internal virtual void Ended() { }
         internal virtual void Stop() { }
 
         protected static T Load<T>(Manual plugin, string filename) where T : class, new()

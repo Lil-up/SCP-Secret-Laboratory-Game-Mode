@@ -8,7 +8,7 @@ namespace WWQ.Modes.Classic
         public bool KeepTeamSizes { get; set; } = true;
     }
 
-    internal sealed class ClassicMode : GameMode
+    internal class ClassicMode : GameMode
     {
         readonly ClassicConfig config;
         internal ClassicMode(Manual plugin) => config = Load<ClassicConfig>(plugin, "classic.yml");

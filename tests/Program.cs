@@ -109,5 +109,6 @@ StunnerTests.Run();
 BalanceTests.Run();
 ElevatorTests.Run();
 SupportTests.Run();
+UpgraderTests.Run();
 LifecycleTests.Run();
 LifecycleTests.Run(true);

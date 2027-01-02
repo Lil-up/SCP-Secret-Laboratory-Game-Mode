@@ -19,6 +19,7 @@ using WWQ.Modes;
 using WWQ.Modes.Classic;
 using WWQ.Modes.ZombieApocalypse;
 using WWQ.Modes.Blackout;
+using WWQ.Modes.Upgrader;
 
 namespace WWQ
 {
@@ -27,7 +28,7 @@ namespace WWQ
         public override string Name=>"ManualSpawn";
         public override string Description=>"Manual lobby, role assignments and game modes";
         public override string Author=>"WWQ";
-        public override Version Version=>new Version(0,4,0,1);
+        public override Version Version=>new Version(0,5,0,1);
         public override Version RequiredApiVersion=>new Version(LabApiProperties.CompiledVersion);
         internal static Manual Current;
         internal static string Owner { get; private set; }
@@ -71,7 +72,7 @@ namespace WWQ
                 Logger.Error("[ManualSpawn] Missing or invalid owner.txt. Lobby controls disabled.");
                 return;
             }
-            Bind(new ModeRegistry(new ClassicMode(this), new BlackoutMode(this), new ZombieMode(this)));
+            Bind(new ModeRegistry(new ClassicMode(this), new BlackoutMode(this), new ZombieMode(this), new UpgraderMode(this)));
         }
 
         internal void Bind(ModeRegistry registry)
@@ -141,7 +142,7 @@ namespace WWQ
 
         void Ended(LabApi.Events.Arguments.ServerEvents.RoundEndedEventArgs ev)
         {
-            if (cycle.End()) Cleanup();
+            if (cycle.End()) { try { running?.Ended(); } finally { Cleanup(); } }
         }
 
         void Restarted()
@@ -345,7 +346,7 @@ namespace WWQ
             running.Start(roster);
             Logger.Info($"[ManualSpawn] Applied roster for {roster.Length} players. Mismatches: {roster.Count(p=>p.Role!=Types[roles[p.UserId]])}");
         }
-        const string Help="ms mode list|info|classic|blackout|zombie | ms set SCP guards scientists chaos | ms scp 096 173 | ms assign ID role [confirm] | ms unassign ID | ms info | ms clear | ms reset | ms start. Roles: 049 096 106 173 939 zombie guard scientist chaos d";
+        const string Help="ms mode list|info|classic|blackout|zombie|upgrader | ms set SCP guards scientists chaos | ms scp 096 173 | ms assign ID role [confirm] | ms unassign ID | ms info | ms clear | ms reset | ms start. Roles: 049 096 106 173 939 zombie guard scientist chaos d";
         internal string Run(string[] a) {
             if(a.Length==0||a[0]=="help")return Help;
             if(a[0].Equals("mode",StringComparison.OrdinalIgnoreCase)) return modes.Command(a, waiting && !armed);

@@ -35,7 +35,8 @@ namespace PlayerRoles.PlayableScps.Scp939
 }
 namespace PlayerStatsSystem
 {
-    class FirearmDamageHandler { public ItemType WeaponType {get;set;} }
+    class FirearmDamageHandler : DamageHandlerBase { public ItemType WeaponType {get;set;} public NativeFirearm Firearm; public float Damage, DealtHealthDamage; public float TotalDamageDealt=>DealtHealthDamage; }
+    class NativeFirearm { public ushort ItemSerial; }
 }
 namespace CustomPlayerEffects { class Ensnared : Effect {} }
 class HitboxIdentity { public ReferenceHub TargetHub {get;set;} }

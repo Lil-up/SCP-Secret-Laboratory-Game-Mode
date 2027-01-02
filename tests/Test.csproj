@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
 <ItemGroup>
+  <Reference Include="$(HOME)/Servers/scpsl/SCPSL_Data/Managed/YamlDotNet.dll" />
+  <Compile Include="../Modes/Upgrader/*.cs" />
   <Compile Include="../Modes/ZombieApocalypse/*.cs" />
   <Compile Include="../Modes/Blackout/BatterySpawns.cs" />
   <Compile Include="../RoundCycle.cs" Link="RoundCycle.cs" />

@@ -11,7 +11,7 @@ using MapGeneration;
 using UnityEngine;
 using CustomPlayerEffects;
 
-enum ItemType { Flashlight, Coin, SCP500, Medkit, Adrenaline, Painkillers, Radio, SurfaceAccessPass, ArmorLight, ArmorCombat, ArmorHeavy, SCP268, GunCOM15 }
+enum ItemType { None=-1, KeycardJanitor=0, KeycardScientist=1, KeycardResearchCoordinator=2, KeycardZoneManager=3, KeycardGuard=4, KeycardMTFPrivate=5, KeycardContainmentEngineer=6, KeycardMTFOperative=7, KeycardMTFCaptain=8, KeycardFacilityManager=9, KeycardChaosInsurgency=10, KeycardO5=11, Radio=12, GunCOM15=13, Medkit=14, Flashlight=15, MicroHID=16, SCP500=17, SCP207=18, Ammo12gauge=19, GunE11SR=20, GunCrossvec=21, Ammo556x45=22, GunFSP9=23, GunLogicer=24, GrenadeHE=25, GrenadeFlash=26, Ammo44cal=27, Ammo762x39=28, Ammo9x19=29, GunCOM18=30, SCP018=31, SCP268=32, Adrenaline=33, Painkillers=34, Coin=35, ArmorLight=36, ArmorCombat=37, ArmorHeavy=38, GunRevolver=39, GunAK=40, GunShotgun=41, SCP330=42, SCP2176=43, SCP244a=44, SCP244b=45, SCP1853=46, ParticleDisruptor=47, GunCom45=48, SCP1576=49, Jailbird=50, AntiSCP207=51, GunFRMG0=52, GunA7=53, Lantern=54, SCP1344=55, Snowball=56, Coal=57, SpecialCoal=58, SCP1507Tape=59, DebugRagdollMover=60, SurfaceAccessPass=61, GunSCP127=62, KeycardCustomTaskForce=63, KeycardCustomSite02=64, KeycardCustomManagement=65, KeycardCustomMetalCase=66, MarshmallowItem=67, SCP1509=68, Scp021J=69 }
 class RoundSummary { public enum LeadingTeam { Anomalies, ChaosInsurgency } }
 namespace LightContainmentZoneDecontamination
 {
@@ -22,7 +22,7 @@ namespace VoiceChat
     enum VoiceChatChannel { None, Proximity, Radio, ScpChat, Spectator, RoundSummary }
     class Packet { public VoiceChatChannel Channel; }
 }
-namespace PlayerStatsSystem { class Scp049DamageHandler { public float TotalDamageDealt { get; set; } } }
+namespace PlayerStatsSystem { class Scp049DamageHandler : DamageHandlerBase { public float TotalDamageDealt { get; set; } } }
 namespace CustomPlayerEffects
 {
     class Effect { public byte Intensity {get;set;} public bool IsEnabled => Intensity != 0; }
@@ -34,6 +34,7 @@ namespace UnityEngine
     record struct Vector3(float x,float y,float z)
     {
         public static Vector3 zero => default;
+        public static Vector3 one=>new(1,1,1);
         public static Vector3 up => new(0,1,0);
         public static Vector3 down => new(0,-1,0);
         public static Vector3 left => new(-1,0,0);
@@ -118,15 +119,14 @@ namespace LabApi.Features.Wrappers
     partial class Pickup
     {
         public static List<Pickup> List = new();
-        public bool IsDestroyed => false;
-        public bool IsSpawned => true;
+        public bool IsDestroyed {get;private set;}
+        public bool IsSpawned {get;private set;}=true;
         public Vector3 Position {get;set;}
         public ItemType Type {get;set;}
-        public void Destroy() => List.Remove(this);
+        public void Destroy(){IsDestroyed=true; List.Remove(this);}
         public static Pickup Create(ItemType type,Vector3 p)
         {
-            var item = new Pickup { Position=p,Type=type };
-            List.Add(item);
+            var item = Create(type,p,Quaternion.identity,Vector3.one,true);
             return item;
         }
     }
@@ -138,7 +138,7 @@ namespace LabApi.Features.Wrappers
         public bool LightsEnabled {get;set;} = true;
     }
     static class Map { public static LightsController[] RoomLights = [new()]; }
-    static class Decontamination { public static LightContainmentZoneDecontamination.DecontaminationController.DecontaminationStatus Status; }
+    static class Decontamination { public static float Offset; public static LightContainmentZoneDecontamination.DecontaminationController.DecontaminationStatus Status; }
     static class Warhead
     {
         public static bool IsLocked, IsDetonationInProgress;
@@ -161,10 +161,10 @@ namespace LabApi.Features.Wrappers
         public float Health, MaxHealth;
         public Vector3 Position {get;set;} = Vector3.up;
         public List<Item> Items = new();
-        static ushort serial;
+        internal static ushort serial;
         public Item AddItem(ItemType type)
         {
-            Item item = type == ItemType.GunCOM15 ? new FirearmItem() : new Item();
+            Item item = MakeItem(type);
             item.Type = type;
             item.Serial = ++serial;
             Items.Add(item);
@@ -187,7 +187,7 @@ namespace LabApi.Features.Wrappers
 namespace LabApi.Events.Arguments.PlayerEvents
 {
     class ActionArgs { public Player Player {get;set;} public bool IsAllowed {get;set;} = true; }
-    class PlayerHurtEventArgs : ActionArgs { public Player Attacker {get;set;} public object DamageHandler {get;set;} }
+    class PlayerHurtEventArgs : ActionArgs { public Player Attacker {get;set;} public PlayerStatsSystem.DamageHandlerBase DamageHandler {get;set;} }
     class PlayerHurtingEventArgs : PlayerHurtEventArgs {}
     class PlayerDeathEventArgs : ActionArgs { public RoleTypeId OldRole {get;set;} }
     class PlayerEscapingEventArgs : ActionArgs { public RoleTypeId NewRole {get;set;} }
@@ -197,7 +197,7 @@ namespace LabApi.Events.Arguments.PlayerEvents
     class PlayerPickingUpAmmoEventArgs : ActionArgs {}
     class PlayerChangingItemEventArgs : ActionArgs { public Item NewItem {get;set;} }
     class PlayerUsingItemEventArgs : ActionArgs { public Item UsableItem {get;set;} }
-    class PlayerShootingWeaponEventArgs : ActionArgs {}
+    class PlayerShootingWeaponEventArgs : WeaponArgs {}
     class PlayerInteractingDoorEventArgs : ActionArgs { public bool CanOpen {get;set;} public Door Door {get;set;} }
 }
 namespace LabApi.Events.Arguments.ServerEvents

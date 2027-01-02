@@ -112,7 +112,11 @@ internal static class ZombieTests
         Rules();
         Player.List.Clear();
         GameCore.RoundStart.singleton=new();
+        // Pin the lighting interval for the scripted timestamp assertions.
+        // Production configuration retains its random 120–180 second interval.
+        LabApi.Loader.ConfigurationLoader.ZombieOverride=new ZombieConfig{BlackoutMinInterval=180,BlackoutMaxInterval=180};
         var mode = new ZombieMode(new Manual());
+        LabApi.Loader.ConfigurationLoader.ZombieOverride=null;
         var h=new Player(21);
         var other=new Player(22);
         var z=new Player(23);
