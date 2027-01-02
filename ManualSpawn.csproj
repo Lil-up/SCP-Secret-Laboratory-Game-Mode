@@ -1,14 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <Version>0.2.0</Version>
+    <Version>0.4.0-beta.1</Version>
+    <AssemblyVersion>0.4.0.1</AssemblyVersion>
+    <FileVersion>0.4.0.1</FileVersion>
     <LangVersion>latest</LangVersion>
     <Managed>$(HOME)/Servers/scpsl/SCPSL_Data/Managed</Managed>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
-    <Reference Include="$(Managed)/CommandSystem*.dll;$(Managed)/Assembly-CSharp-firstpass*.dll;$(Managed)/NorthwoodLib*.dll;$(Managed)/LabApi.dll;$(Managed)/Assembly-CSharp.dll;$(Managed)/UnityEngine.CoreModule.dll;$(Managed)/UnityEngine.PhysicsModule.dll;$(Managed)/UnityEngine.dll;$(Managed)/Mirror.dll">
+    <Reference Include="$(Managed)/CommandSystem*.dll;$(Managed)/Assembly-CSharp-firstpass*.dll;$(Managed)/NorthwoodLib*.dll;$(Managed)/LabApi.dll;$(Managed)/Assembly-CSharp.dll;$(Managed)/UnityEngine.CoreModule.dll;$(Managed)/UnityEngine.PhysicsModule.dll;$(Managed)/UnityEngine.dll;$(Managed)/Pooling.dll;$(Managed)/Mirror.dll">
       <Private>false</Private>
     </Reference>
   </ItemGroup>

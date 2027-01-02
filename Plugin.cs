@@ -17,6 +17,7 @@ using R=PlayerRoles.RoleTypeId;
 
 using WWQ.Modes;
 using WWQ.Modes.Classic;
+using WWQ.Modes.ZombieApocalypse;
 using WWQ.Modes.Blackout;
 
 namespace WWQ
@@ -26,7 +27,7 @@ namespace WWQ
         public override string Name=>"ManualSpawn";
         public override string Description=>"Manual lobby, role assignments and game modes";
         public override string Author=>"WWQ";
-        public override Version Version=>new Version(0,2,0);
+        public override Version Version=>new Version(0,4,0,1);
         public override Version RequiredApiVersion=>new Version(LabApiProperties.CompiledVersion);
         internal static Manual Current;
         internal static string Owner { get; private set; }
@@ -61,7 +62,7 @@ namespace WWQ
         static Player[] Online()=>Player.List.Where(p=>!p.IsDestroyed && p.IsReady && !string.IsNullOrWhiteSpace(p.UserId) &&
             (p.UserId.EndsWith("@steam")||p.UserId.EndsWith("@discord")||p.UserId.EndsWith("@northwood"))).ToArray();
         static readonly Dictionary<string,R> Types=new Dictionary<string,R>{
-            {"049",R.Scp049},{"096",R.Scp096},{"106",R.Scp106},{"173",R.Scp173},{"939",R.Scp939},
+            {"zombie",R.Scp0492},{"049",R.Scp049},{"096",R.Scp096},{"106",R.Scp106},{"173",R.Scp173},{"939",R.Scp939},
             {"guard",R.FacilityGuard},{"scientist",R.Scientist},{"chaos",R.ChaosRifleman},{"d",R.ClassD}};
         public override void Enable() {
             if (Current != null) return;
@@ -70,7 +71,7 @@ namespace WWQ
                 Logger.Error("[ManualSpawn] Missing or invalid owner.txt. Lobby controls disabled.");
                 return;
             }
-            Bind(new ModeRegistry(new ClassicMode(this), new BlackoutMode(this)));
+            Bind(new ModeRegistry(new ClassicMode(this), new BlackoutMode(this), new ZombieMode(this)));
         }
 
         internal void Bind(ModeRegistry registry)
@@ -242,7 +243,7 @@ namespace WWQ
         {
             if (players.Length != roles.Count) return false;
             var optedOut = OptedOut(players);
-            return players.All(p => !Plan.Scps.Contains(roles[p.UserId]) ||
+            return players.All(p => !Plan.IsScp(roles[p.UserId]) ||
                 plan.MayAssignScp(p.UserId, roles[p.UserId], optedOut));
         }
 
@@ -320,6 +321,7 @@ namespace WWQ
             var roles = prepared;
             prepared = null;
             if (mode.StrictRoster) running = mode;
+            mode.BeforeRoles();
             if (!ValidRoster(roster, roles))
             {
                 if (mode.StrictRoster) throw new InvalidOperationException("Roster changed after start validation.");
@@ -343,7 +345,7 @@ namespace WWQ
             running.Start(roster);
             Logger.Info($"[ManualSpawn] Applied roster for {roster.Length} players. Mismatches: {roster.Count(p=>p.Role!=Types[roles[p.UserId]])}");
         }
-        const string Help="ms mode list|info|classic|blackout | ms set SCP guards scientists chaos | ms scp 096 173 | ms assign ID role [confirm] | ms unassign ID | ms info | ms clear | ms reset | ms start. Roles: 049 096 106 173 939 guard scientist chaos d";
+        const string Help="ms mode list|info|classic|blackout|zombie | ms set SCP guards scientists chaos | ms scp 096 173 | ms assign ID role [confirm] | ms unassign ID | ms info | ms clear | ms reset | ms start. Roles: 049 096 106 173 939 zombie guard scientist chaos d";
         internal string Run(string[] a) {
             if(a.Length==0||a[0]=="help")return Help;
             if(a[0].Equals("mode",StringComparison.OrdinalIgnoreCase)) return modes.Command(a, waiting && !armed);
@@ -372,10 +374,10 @@ namespace WWQ
                     var target=players.FirstOrDefault(p=>p.PlayerId.ToString()==a[1]);
                     if(target==null)return "ID відсутній. ms clear скине всі призначення.";
                     if(add){
-                        var role=Plan.Normalize(a[2]);if(!Plan.Allowed(role))return Help;
+                        var role=Plan.Normalize(a[2]);if(!Plan.Allowed(role) && role!="zombie")return Help;
                         if(!mode.Allows(role))return mode.Info;
                         if(!mode.StrictRoster && !Config.RequireScpOverrideConfirmation) confirm=true;
-                        if(!confirm && Plan.Scps.Contains(role) && optedOut.Contains(target.UserId))
+                        if(!confirm && Plan.IsScp(role) && optedOut.Contains(target.UserId))
                             return $"Гравець відмовився від SCP. Для підтвердження введи ms assign {target.PlayerId} {role} confirm";
                         plan.Assign(target.UserId,role,optedOut.Contains(target.UserId),confirm);
                     }else plan.Unassign(target.UserId);

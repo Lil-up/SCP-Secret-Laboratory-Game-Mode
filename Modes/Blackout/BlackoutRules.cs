@@ -5,8 +5,10 @@ using System.Text.RegularExpressions;
 
 namespace WWQ.Modes.Blackout
 {
-    public sealed class BlackoutConfig
+    public sealed partial class BlackoutConfig
     {
+        public bool LockSurfaceElevators { get; set; } = true;
+        public bool ShowElevatorMessages { get; set; } = true;
         public int DurationSeconds { get; set; } = 1200;
         public int InitialCharge { get; set; } = 100;
         public int FlashlightSeconds { get; set; } = 300;
@@ -46,7 +48,7 @@ namespace WWQ.Modes.Blackout
             return counts;
         }
 
-        internal bool Valid() => ValidBatteries() && DurationSeconds > 0 && FlashlightSeconds > 0 &&
+        internal bool Valid() => ValidBalance() && ValidStunner() && ValidBatteries() && DurationSeconds > 0 && FlashlightSeconds > 0 &&
             InitialCharge >= 0 && InitialCharge <= 100 && BatteryRestore > 0 && BatteryRestore <= 100 &&
             Scp939Count > 0 && Scp939Count < 255 && HudSize >= 12 && HudSize <= 36 &&
             LightOrder?.Length == 3 && !new[]{"LightContainment","HeavyContainment","Entrance"}.Except(LightOrder).Any() &&
@@ -129,6 +131,7 @@ namespace WWQ.Modes.Blackout
         internal void Power(int engaged) => Powered = Math.Max(0, Math.Min(3, engaged));
         internal bool AlivePlayer(string id) => survivors.Contains(id);
         internal bool Won(string id) => escaped.Contains(id);
+        internal void Revive(string id) { if (!escaped.Contains(id)) survivors.Add(id); }
         internal void Lose(string id) => survivors.Remove(id);
         internal bool Escape(string id) => CanEscape && survivors.Remove(id) && escaped.Add(id);
         internal bool Finished(double remaining) => remaining <= 0 || Alive == 0;
@@ -155,11 +158,11 @@ namespace WWQ.Modes.Blackout
             remainingSeconds = elapsed >= remainingSeconds ? 0 : remainingSeconds - elapsed;
             if (remainingSeconds < 1e-9) remainingSeconds = 0;
         }
-        internal bool Refill()
+        internal bool Refill(int? amount=null)
         {
             if (Charge >= 100) return false;
             remainingSeconds = Math.Min(FullSeconds,
-                remainingSeconds + config.FlashlightSeconds * config.BatteryRestore / 100.0);
+                remainingSeconds + config.FlashlightSeconds * (amount ?? config.BatteryRestore) / 100.0);
             return true;
         }
     }
@@ -180,26 +183,39 @@ namespace WWQ.Modes.Blackout
     internal sealed class Lamp
     {
         internal readonly Battery Battery;
-        double last, nextBlink, blinkUntil;
+        readonly BlackoutConfig config;
+        double last, blinkUntil, rate = 1;
+        double previousBlink = double.NegativeInfinity;
         bool initialized, draining;
         internal bool Blinking;
-        internal Lamp(BlackoutConfig config) => Battery = new Battery(config);
-        internal void Sample(double now, bool held, bool emitting)
+        internal Lamp(BlackoutConfig config)
         {
-            if (initialized && draining) Battery.Drain(now - last);
+            this.config = config;
+            Battery = new Battery(config);
+        }
+        internal void SetRate(double now, double multiplier)
+        {
+            if (initialized && draining) Battery.Drain((now - last) * rate);
             last = now;
+            rate = multiplier;
+        }
+        internal void Sample(double now, bool held, bool emitting, double? multiplier = null)
+        {
+            SetRate(now, multiplier ?? rate);
             initialized = true;
             draining = held && emitting && !Battery.Empty;
         }
         internal void Stop(double now)
         {
             Sample(now, false, false);
+            rate = 1;
+            previousBlink = double.NegativeInfinity;
             Blinking = false;
         }
         // Returns a value only when the server must change the actual flashlight state.
-        internal bool? Update(double now, bool held, bool emitting)
+        internal bool? Update(double now, bool held, bool emitting, double squared = double.PositiveInfinity, double? multiplier = null)
         {
-            Sample(now, held, emitting);
+            Sample(now, held, emitting, multiplier);
             if (Battery.Empty)
             {
                 Blinking = false;
@@ -213,16 +229,23 @@ namespace WWQ.Modes.Blackout
             }
             if (Blinking)
             {
-                if (now < blinkUntil) return null;
+                if (now + .0001 < blinkUntil) return null;
                 Blinking = false;
-                draining = emitting = true;
+                draining = true;
                 return true;
             }
-            if (emitting && Battery.Flickering && now >= nextBlink)
+            if (!emitting) return null;
+            var (interval, duration) = config.Pulse(squared);
+            if (Battery.Flickering)
+            {
+                interval = interval == 0 ? 3 : Math.Min(3, interval);
+                duration = Math.Max(.2, duration);
+            }
+            if (interval > 0 && now + .0001 >= previousBlink + interval)
             {
                 Blinking = true;
-                nextBlink = now + 3;
-                blinkUntil = now + 0.2;
+                previousBlink = now;
+                blinkUntil = now + duration;
                 draining = false;
                 return false;
             }

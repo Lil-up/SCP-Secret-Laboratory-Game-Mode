@@ -10,6 +10,7 @@ namespace WWQ
         public int[] Counts={1,1,1,0};
         public string[] Selected=Array.Empty<string>();
         public Dictionary<string,string> Pins=new Dictionary<string,string>();
+        public static bool IsScp(string role) => role == "zombie" || Scps.Contains(role);
         public static string Normalize(string s) {
             s=s.ToLowerInvariant().Replace("scp-","").Replace("scp","");
             if(s=="49"||s=="96") s="0"+s;
@@ -22,7 +23,7 @@ namespace WWQ
 
         public void Assign(string user, string role, bool optedOut, bool confirm)
         {
-            bool needsConfirmation = optedOut && Scps.Contains(role);
+            bool needsConfirmation = optedOut && IsScp(role);
             if(needsConfirmation && !confirm)
                 throw new ArgumentException("Гравець відмовився від SCP. Підтвердь призначення через ms assign ID role confirm.");
             Unassign(user);

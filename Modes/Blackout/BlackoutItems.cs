@@ -22,10 +22,18 @@ namespace WWQ.Modes.Blackout
         readonly BlackoutConfig config;
 
         readonly int startingBatteries;
+        internal readonly BlackoutStunner Stunner;
+        internal BlackoutBalance Balance;
+        internal void SetRate(Player p, double rate)
+        {
+            if (p.CurrentItem is FlashlightItem lamp && !lamp.IsDestroyed)
+                Get(lamp).SetRate(Time.realtimeSinceStartupAsDouble, rate);
+        }
 
         internal BlackoutItems(BlackoutConfig config)
         {
             this.config = config;
+            Stunner = new BlackoutStunner(config);
             lamps = new LampBank(config);
             visibility = new BlackoutFlashlightVisibility(lamps, config.HideFlashlightsFromScp939);
             startingBatteries = config.StartingBatteries;
@@ -72,6 +80,7 @@ namespace WWQ.Modes.Blackout
                 if (p.Role == RoleTypeId.ClassD) EquipClassD(p);
                 else Sanitize(p);
             }
+            Stunner.Start(players);
         }
 
         void EquipClassD(Player player)
@@ -101,16 +110,17 @@ namespace WWQ.Modes.Blackout
             InventoryExtensions.OnItemAdded -= Added;
             InventoryExtensions.OnItemRemoved -= Removed;
             Inventory.OnAmmoModified -= Modified;
+            Stunner.Stop();
             dirty.Clear();
             spawned.Clear();
             visibility.Stop();
             lamps.Clear();
         }
 
-        static void Sanitize(Player p)
+        void Sanitize(Player p)
         {
             if (p == null || p.IsDestroyed) return;
-            foreach (var item in p.Items.Where(i => !Safe(i.Type)).ToArray()) p.RemoveItem(item);
+            foreach (var item in p.Items.Where(i => !Allowed(p, i.Type, i.Serial)).ToArray()) p.RemoveItem(item);
             if (p.Ammo.Values.Any(n => n > 0)) p.ClearAmmo();
         }
 
@@ -130,11 +140,16 @@ namespace WWQ.Modes.Blackout
         }
         void Created(PickupCreatedEventArgs ev) => spawned.Add(ev.Pickup);
         static void Spawning(ItemSpawningEventArgs ev) { if (!Safe(ev.ItemType)) ev.IsAllowed = false; }
-        static void PickingUp(PlayerPickingUpItemEventArgs ev) { if (!Safe(ev.Pickup.Type)) ev.IsAllowed = false; }
-        static void Ammo(PlayerPickingUpAmmoEventArgs ev) => ev.IsAllowed = false;
-        static void Changing(PlayerChangingItemEventArgs ev)
+        bool Allowed(Player player, ItemType type, ushort serial) => Safe(type) ||
+            (player.Role == RoleTypeId.ClassD && Stunner.Registered(type, serial));
+        void PickingUp(PlayerPickingUpItemEventArgs ev)
         {
-            if (ev.NewItem != null && !Safe(ev.NewItem.Type)) ev.IsAllowed = false;
+            if (!Allowed(ev.Player, ev.Pickup.Type, ev.Pickup.Serial)) ev.IsAllowed = false;
+        }
+        static void Ammo(PlayerPickingUpAmmoEventArgs ev) => ev.IsAllowed = false;
+        void Changing(PlayerChangingItemEventArgs ev)
+        {
+            if (ev.NewItem != null && !Allowed(ev.Player, ev.NewItem.Type, ev.NewItem.Serial)) ev.IsAllowed = false;
         }
         static void Using(PlayerUsingItemEventArgs ev) { if (!Safe(ev.UsableItem.Type)) ev.IsAllowed = false; }
         static void Shooting(PlayerShootingWeaponEventArgs ev) => ev.IsAllowed = false;
@@ -152,13 +167,16 @@ namespace WWQ.Modes.Blackout
         void Dropping(PlayerDroppingItemEventArgs ev) { if (ev.IsAllowed) visibility.Off(ev.Item); }
         void Changed(PlayerChangedItemEventArgs ev)
         {
-            visibility.Equipped(ev.NewItem as FlashlightItem);
+            Stunner.Arm(ev.NewItem);
+            visibility.Equipped(ev.NewItem as FlashlightItem, Balance?.Rate(ev.Player) ?? 1);
             visibility.Off(ev.OldItem);
         }
 
+        internal System.Func<Player,bool> Helper;
+        internal bool Supply(FlashlightItem light) => Get(light).Battery.Refill(50);
         void Recharge(PlayerFlippingCoinEventArgs ev)
         {
-            if (!ev.IsAllowed || ev.Player.Role != RoleTypeId.ClassD) return;
+            if (!ev.IsAllowed || (ev.Player.Role != RoleTypeId.ClassD && Helper?.Invoke(ev.Player)!=true)) return;
             ev.IsAllowed = false;
             var light = ev.Player.Items.OfType<FlashlightItem>().OrderBy(i => Get(i).Battery.Charge).FirstOrDefault();
             if (light != null && Get(light).Battery.Refill()) ev.Player.RemoveItem(ev.CoinItem);
@@ -173,6 +191,8 @@ namespace WWQ.Modes.Blackout
 
         internal void Tick(double now, IEnumerable<Player> players)
         {
+            Balance?.BeginTick();
+            Stunner.Tick(now);
             visibility.FlushPending();
             if (dirty.Count > 0)
             {
@@ -185,12 +205,16 @@ namespace WWQ.Modes.Blackout
                 var pending = spawned.ToArray();
                 spawned.Clear();
                 foreach (var p in pending)
-                    if (p != null && !p.IsDestroyed && !Safe(p.Type)) p.Destroy();
+                    if (p != null && !p.IsDestroyed && !Safe(p.Type) && !Stunner.Registered(p.Type, p.Serial)) p.Destroy();
             }
             foreach (var p in players)
             {
-                if (p.CurrentItem is not FlashlightItem light) continue;
-                visibility.Update(light, now);
+                if (p.CurrentItem is FlashlightItem light)
+                {
+                    double squared = light.IsEmitting && Balance != null ? Balance.NearestSquared(p) : double.PositiveInfinity;
+                    visibility.Update(light, now, squared, Balance?.Rate(p) ?? 1);
+                }
+                else if (p.CurrentItem is FirearmItem gun) Stunner.Arm(gun);
             }
         }
     }

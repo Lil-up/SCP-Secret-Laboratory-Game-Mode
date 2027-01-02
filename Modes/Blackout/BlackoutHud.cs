@@ -4,7 +4,7 @@ namespace WWQ.Modes.Blackout
 {
     internal static class BlackoutHud
     {
-        internal static string Render(BlackoutConfig config, Progress state, int seconds, int? battery)
+        internal static string Render(BlackoutConfig config, Progress state, int seconds, int? battery, string extra = "", bool survivor = false)
         {
             if (!config.ShowHud) return "";
             int y = 655;
@@ -22,6 +22,7 @@ namespace WWQ.Modes.Blackout
                 Row($"Survivors   {state.Alive}/{state.Total}", config.TextColor) +
                 Row($"Escaped   {state.Escaped}/{state.Total}", config.TextColor) +
                 Row($"Battery   {charge}", config.TextColor) +
+                (survivor ? Row("<b>LAST SURVIVOR</b>", "#FFD700") : "") + extra +
                 "<voffset=-9999><color=#00000000>.</color></voffset>";
         }
     }

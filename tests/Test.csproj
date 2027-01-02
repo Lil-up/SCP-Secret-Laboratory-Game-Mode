@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
 <ItemGroup>
+  <Compile Include="../Modes/ZombieApocalypse/*.cs" />
+  <Compile Include="../Modes/Blackout/BatterySpawns.cs" />
   <Compile Include="../RoundCycle.cs" Link="RoundCycle.cs" />
   <Compile Include="../Plugin.cs" Link="Plugin.cs" />
   <Compile Include="../LobbyController.cs" Link="LobbyController.cs" />
@@ -11,6 +13,13 @@
   <Compile Include="../Plan.cs" Link="Plan.cs" />
   <Compile Include="../LobbyUi.cs" Link="LobbyUi.cs" />
   <Compile Include="../LobbyVisibility.cs" Link="LobbyVisibility.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutMode.cs" />
+  <Compile Include="../Modes/Blackout/Support/*.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutElevators.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutLights.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutItems.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutStunner*.cs" />
+  <Compile Include="../Modes/Blackout/BlackoutBalance*.cs" />
   <Compile Include="../Modes/Blackout/BlackoutRules.cs" Link="BlackoutRules.cs" />
   <Compile Include="../Modes/Blackout/BlackoutFlashlightVisibility.cs" Link="BlackoutFlashlightVisibility.cs" />
   <Compile Include="../Modes/Blackout/BlackoutHud.cs" Link="BlackoutHud.cs" />

@@ -18,8 +18,9 @@ namespace WWQ.Modes.Blackout
         const QueryTriggerInteraction Ignore = QueryTriggerInteraction.Ignore;
         const int Mask = Physics.AllLayers;
 
-        internal static void Place(int[] targets)
+        internal static void Place(int[] targets, ItemType type = ItemType.Coin)
         {
+            string label = type == ItemType.Coin ? "[Blackout] Extra batteries" : "[Zombie] Extra SCP-500";
             var actual = new int[3];
             try
             {
@@ -34,31 +35,31 @@ namespace WWQ.Modes.Blackout
                     int before = occupied.Count;
                     try
                     {
-                        BatteryPlacement.Fill(targets[i], points, occupied, (a, b) => (a - b).sqrMagnitude, Spawn);
+                        BatteryPlacement.Fill(targets[i], points, occupied, (a, b) => (a - b).sqrMagnitude, point => Spawn(type, point));
                     }
                     catch (Exception error)
                     {
-                        Logger.Error($"[Blackout] Placement interrupted in {Zones[i]}: {error}");
+                        Logger.Error($"{label} placement interrupted in {Zones[i]}: {error}");
                     }
                     finally { actual[i] = occupied.Count - before; }
                 }
             }
             catch (Exception error)
             {
-                Logger.Error("[Blackout] Battery placement interrupted: " + error);
+                Logger.Error(label + " placement interrupted: " + error);
             }
             finally
             {
-                string report = $"[Blackout] Extra batteries placed/requested: LCZ {actual[0]}/{targets[0]}, " +
+                string report = $"{label} placed/requested: LCZ {actual[0]}/{targets[0]}, " +
                     $"HCZ {actual[1]}/{targets[1]}, EZ {actual[2]}/{targets[2]}.";
                 if (actual.SequenceEqual(targets)) Logger.Info(report);
-                else Logger.Warn(report + " Battery target not reached. Remaining coins skipped.");
+                else Logger.Warn(report + " Target not reached. Remaining items skipped.");
             }
         }
 
-        static bool Spawn(Vector3 point)
+        static bool Spawn(ItemType type, Vector3 point)
         {
-            var coin = Pickup.Create(ItemType.Coin, point);
+            var coin = Pickup.Create(type, point);
             if (coin == null || coin.IsDestroyed) return false;
             if (coin.IsSpawned) return true;
             coin.Destroy();
@@ -93,7 +94,7 @@ namespace WWQ.Modes.Blackout
         }
 
         // Start from a walkable threshold between rooms, never an isolated chamber or elevator.
-        static IEnumerable<(Room room, Vector3 floor, Vector3 forward)> Entrances()
+        internal static IEnumerable<(Room room, Vector3 floor, Vector3 forward)> Entrances()
         {
             foreach (var door in Door.List)
             {

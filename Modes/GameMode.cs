@@ -10,6 +10,8 @@ namespace WWQ.Modes
     internal abstract class GameMode
     {
         internal abstract string Name { get; }
+        internal virtual string Key => Name;
+        internal virtual void BeforeRoles() { }
         internal abstract string Info { get; }
         internal Plan Plan { get; private set; } = new Plan();
         internal virtual bool CustomTeams => false;
@@ -58,7 +60,7 @@ namespace WWQ.Modes
             if (key != "info")
             {
                 if (!selectable) return "Зміна режиму доступна лише в лобі до запуску.";
-                var mode = modes.FirstOrDefault(m => m.Name.Equals(key, StringComparison.OrdinalIgnoreCase));
+                var mode = modes.FirstOrDefault(m => m.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
                 if (mode == null) return "Невідомий режим. ms mode list";
                 Selected = mode;
             }

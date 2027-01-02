@@ -1,0 +1,40 @@
+facility_support_enabled: false
+operator_enabled: true
+engineer_enabled: true
+supplier_enabled: true
+electrician_enabled: true
+medic_enabled: true
+global_support_voice: true
+show_support_hud: true
+operator_infinite_energy: true
+operator_max_tier: true
+operator_allow_door_opening: true
+operator_allow_elevators: true
+operator_track_scp939: true
+engineer_health: 75
+engineer_generator_multiplier: 1.5
+engineer_generator_range: 3
+engineer_checkpoint_cooldown: 90
+supplier_health: 80
+supplier_battery_cooldown: 120
+electrician_health: 75
+electrician_light_duration: 20
+electrician_light_cooldown: 90
+electrician_stunner_cooldown: 120
+electrician_flashlight_cooldown: 60
+medic_health: 80
+medic_heal_amount: 40
+medic_heal_cooldown: 60
+medic_revives_per_round: 1
+medic_revive_window: 30
+medic_revive_health: 50
+last_chance_enabled: true
+last_chance_duration: 30
+helper_thresholds: [3, 6, 9, 12]
+ability_range: 3
+engineer_inventory: [Flashlight, Radio]
+supplier_inventory: [Coin, Coin, Coin, Medkit, Medkit, Flashlight, Radio]
+electrician_inventory: [Flashlight, Radio]
+medic_inventory: [Medkit, Medkit, Medkit, Adrenaline, Adrenaline, Flashlight, Radio]
+selection_keys: [Alpha1, Alpha2, Alpha3, Alpha4, Alpha5]
+ability_keys: [J, K, L]

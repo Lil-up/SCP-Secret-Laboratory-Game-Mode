@@ -1,4 +1,6 @@
 duration_seconds: 1200
+lock_surface_elevators: true
+show_elevator_messages: true
 initial_charge: 100
 flashlight_seconds: 300
 battery_restore: 50
@@ -21,3 +23,44 @@ text_color: '#FFFFFF'
 good_color: '#4ADE80'
 low_color: '#FACC15'
 critical_color: '#EF4444'
+stunner_enabled: true
+stunner_percentage: 30
+stunner_minimum_count: 1
+stunner_range: 5
+stunner_duration: 15
+stunner_max_charges: 2
+stunner_initial_charges: 2
+stunner_recharge_seconds: 90
+stunner_consume_on_miss: true
+stunner_refresh_duration: true
+stunner_block_attacks: true
+stunner_show_hud: true
+
+generator_weakening_enabled: true
+generator_speed_multipliers:
+- 1.00
+- 0.95
+- 0.90
+- 0.85
+generator_damage_multipliers:
+- 1.00
+- 0.90
+- 0.80
+- 0.70
+
+proximity_detector_enabled: true
+proximity_far_distance: 20
+proximity_medium_distance: 10
+proximity_close_distance: 5
+proximity_far_interval: 4.0
+proximity_medium_interval: 2.0
+proximity_close_interval: 1.5
+proximity_far_duration: 0.1
+proximity_medium_duration: 0.2
+proximity_close_duration: 0.4
+
+last_survivor_enabled: true
+last_survivor_speed_bonus: 15
+last_survivor_stamina_bonus: 30
+last_survivor_battery_multiplier: 0.5
+last_survivor_show_hud: true

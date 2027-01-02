@@ -22,6 +22,7 @@ logs/
 *.yaml
 *.yml
 !/Modes/Classic/classic.yml
+!/Modes/ZombieApocalypse/zombie.yml
 !/Modes/Blackout/blackout.yml
 *.key
 *.pem
@@ -32,3 +33,4 @@ logs/
 *.zip
 *.bak
 *.local
+!/Modes/Blackout/Support/support.yml

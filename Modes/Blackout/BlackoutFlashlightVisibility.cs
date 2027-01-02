@@ -43,6 +43,15 @@ namespace WWQ.Modes.Blackout
             active = false;
             PlayerEvents.TogglingFlashlight -= Toggling;
             PlayerEvents.ToggledFlashlight -= Toggled;
+            // A temporary OFF must not become permanent when Blackout stops mid-pulse.
+            foreach (var p in Player.ReadyList)
+            {
+                if (!Ready(p) || p.CurrentItem is not FlashlightItem item || item.IsDestroyed) continue;
+                var lamp = lamps.Get(item.Serial);
+                if (!lamp.Blinking) continue;
+                lamp.Blinking = false;
+                if (!lamp.Battery.Empty) Set(item, true);
+            }
             if (!filter) return;
             PlayerEvents.ChangedRole -= ChangedRole;
             PlayerEvents.Joined -= Joined;
@@ -92,15 +101,16 @@ namespace WWQ.Modes.Blackout
             });
         }
 
-        internal void Equipped(FlashlightItem item)
+        internal void Equipped(FlashlightItem item, double rate = 1)
         {
             // OnEquipped has already broadcast ON. Correct it synchronously before Mirror flushes.
-            if (!filter || item == null || item.IsDestroyed) return;
-            foreach (var p in Player.ReadyList)
-                if (Ready(p) && p.Role == RoleTypeId.Scp939) Send(p, item.Serial, false);
+            if (item == null || item.IsDestroyed) return;
+            if (filter)
+                foreach (var p in Player.ReadyList)
+                    if (Ready(p) && p.Role == RoleTypeId.Scp939) Send(p, item.Serial, false);
             var lamp = lamps.Get(item.Serial);
             double now = Time.realtimeSinceStartupAsDouble;
-            lamp.Sample(now, true, item.IsEmitting);
+            lamp.Sample(now, true, item.IsEmitting, rate);
             if (lamp.Battery.Empty && item.IsEmitting) Set(item, false);
         }
 
@@ -120,9 +130,12 @@ namespace WWQ.Modes.Blackout
             double now = Time.realtimeSinceStartupAsDouble;
             var lamp = lamps.Get(item.Serial);
             lamp.Sample(now, true, item.IsEmitting);
-            if (ev.NewState && lamp.Battery.Empty)
+            // During a pulse the client may request ON when the user clicks to turn off.
+            if (lamp.Blinking || (ev.NewState && lamp.Battery.Empty))
             {
                 ev.IsAllowed = false;
+                lamp.Blinking = false;
+                lamp.Sample(now, true, false);
                 Set(item, false);
                 return;
             }
@@ -142,9 +155,10 @@ namespace WWQ.Modes.Blackout
             lamp.Sample(Time.realtimeSinceStartupAsDouble, ev.Player.CurrentItem == item, ev.NewState);
         }
 
-        internal void Update(FlashlightItem light, double now)
+        internal void Update(FlashlightItem light, double now, double squared = double.PositiveInfinity, double rate = 1)
         {
-            var emission = lamps.Get(light.Serial).Update(now, true, light.IsEmitting);
+            var lamp = lamps.Get(light.Serial);
+            var emission = lamp.Update(now, true, light.IsEmitting, squared, rate);
             if (emission.HasValue && emission.Value != light.IsEmitting) Set(light, emission.Value);
         }
 

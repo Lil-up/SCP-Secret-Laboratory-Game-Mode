@@ -1,6 +1,9 @@
 using System;
 using System.Linq;
 using GameCore;
+using UnityEngine;
+using CustomPlayerEffects;
+using PlayerRoles.FirstPersonControl;
 using LabApi.Events.Handlers;
 using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Features.Wrappers;
@@ -39,16 +42,21 @@ internal static class LifecycleTests
         Sync.ServerOnSettingValueReceived(player.ReferenceHub, key);
     }
 
-    internal static void Run()
+    internal static void Run(bool enableSupport=false)
     {
         var plugin = new Manual();
+        LabApi.Loader.ConfigurationLoader.SupportOverride = new WWQ.Modes.Blackout.Support.SupportConfig { FacilitySupportEnabled=enableSupport };
         var blackout = new BlackoutMode(plugin);
-        var registry = new ModeRegistry(new ClassicMode(plugin), blackout);
+        LabApi.Loader.ConfigurationLoader.SupportOverride=null;
+        var registry = new ModeRegistry(new ClassicMode(plugin), blackout, new WWQ.Modes.ZombieApocalypse.ZombieMode(plugin));
+        int darkStarts=0;
+        var gate = new Elevator(Interactables.Interobjects.ElevatorGroup.GateB);
+        Elevator.List.Add(gate);
         var other = new SSGroupHeader(99, "Other");
         Sync.DefinedSettings = [other];
         plugin.Bind(registry);
         plugin.Bind(registry);
-        for (int round=0; round<8; round++)
+        for (int round=0; round<13; round++)
         {
             foreach (var p in Player.List) p.IsDestroyed=true;
             Player.List.Clear();
@@ -96,10 +104,24 @@ internal static class LifecycleTests
             late.IsReady=true;
             Step();
             Check(late.IsGodModeEnabled && late.Role==RoleTypeId.Tutorial && late.Hint!=null, "late join");
-            bool dark = round%2==1;
+            bool zombie = round is 0 or 3 or 11 or 12;
+            bool dark = round is 5 or 7 or 8 or 9;
+            if (zombie)
+            {
+                Check(plugin.Run(["mode","list"]).Contains("Zombie Apocalypse"),"mode list");
+                plugin.Run(["mode","zombie"]);
+                Step();
+                Check(first.Hint.Contains("Zombie Apocalypse") && plugin.Run(["mode","info"]).Contains("Zombie Apocalypse"),"zombie lobby");
+                Check(plugin.Run(["assign","1","zombie"]).Contains("confirm"),"zombie confirmation required");
+                plugin.Run(["assign","1","zombie","confirm"]);
+                Check(plugin.Run(["info"]).Contains("1=zombie"),"confirmed zombie");
+                plugin.Run(["unassign","1"]);
+                plugin.Run(["assign","1","d"]);
+                Check(plugin.Run(["info"]).Contains("1=d"),"manual human");
+            }
             if (dark) plugin.Run(["mode","blackout"]);
             ServerEvents.WaitingForPlayers();
-            Check(registry.Selected.Name==(dark?"Blackout":"Classic") && !Voice(first,second), "duplicate waiting ignored");
+            Check(registry.Selected.Name==(dark?"Blackout":zombie?"Zombie Apocalypse":"Classic") && !Voice(first,second), "duplicate waiting ignored");
             if (round!=2)
             {
                 plugin.Run(["start"]);
@@ -109,24 +131,90 @@ internal static class LifecycleTests
                 ServerEvents.RoundStarted();
                 ServerEvents.RoundStarted();
                 Check(Player.List.All(p=>p.Role!=RoleTypeId.Tutorial) && first.Team!=Team.SCPs, "ms start after restart");
-                if (round!=5) ServerEvents.RoundEnded(new());
+                Check(dark ? PlayerEvents.DryFiredWeapon?.GetInvocationList().Length == 1 : PlayerEvents.DryFiredWeapon == null, "Stunner only in Blackout");
+                if (dark)
+                {
+                    darkStarts++;
+                    var shooter = Player.List.First(p => p.Items.OfType<FirearmItem>().Any());
+                    var gun = shooter.Items.OfType<FirearmItem>().Single();
+                    shooter.CurrentItem = gun;
+                    var scp = Player.List.Single(p => p.Role == RoleTypeId.Scp939);
+                    Physics.Hits = [new(3, new(){ Target = new(){ TargetHub=scp.ReferenceHub } })];
+                    PlayerEvents.DryFiredWeapon(new(){ Player=shooter, FirearmItem=gun });
+                    Physics.Hits = [];
+                    var motor = ((FpcStandardRoleBase)scp.RoleBase).FpcModule.Motor;
+                    Generator.List[0].Engaged = true;
+                    ServerEvents.GeneratorActivated(new(){Generator=Generator.List[0]});
+                    ServerEvents.GeneratorActivated(new(){Generator=Generator.List[0]});
+                    Check(motor.Lock.LockMovement && scp.GetEffect<Slowness>().Intensity==5,
+                        "generator while frozen keeps movement locked");
+                    var victim = Player.List.Single(p=>p.Role==RoleTypeId.ClassD && p!=shooter);
+                    PlayerEvents.Death(new(){Player=victim,OldRole=RoleTypeId.ClassD});
+                    victim.Role=RoleTypeId.Spectator;
+                    victim.SimulateRoles=enableSupport;
+                    Check(shooter.GetEffect<MovementBoost>().Intensity==15 && shooter.Result.Contains("LAST SURVIVOR"),
+                        "last survivor after death");
+                    blackout.Tick();
+                    if (enableSupport) Check(victim.Role==RoleTypeId.Scp079, "operator active before restart");
+                    Check(scp.GetEffect<Ensnared>().IsEnabled && scp.Hint.Contains("ELECTROCUTED") &&
+                        shooter.Hint.Contains("LAST SURVIVOR") && shooter.Hint.Contains("BLACKOUT") && shooter.Hint.Contains("TARGET IMMOBILIZED"),
+                        "active stun and combined HUD before end or rr");
+                    Check(ServerEvents.GeneratorActivated.GetInvocationList().Length==1 &&
+                        Scp914Events.ProcessingPickup!=null && !Server.FriendlyFire, "real Blackout active");
+                    if (round==7)
+                    {
+                        Time.realtimeSinceStartupAsDouble+=15;
+                        blackout.Tick();
+                        Check(motor.Lock==null && !scp.GetEffect<Ensnared>().IsEnabled &&
+                            scp.GetEffect<Slowness>().Intensity==5, "only generator slow survives stun");
+                    }
+                }
+                Check(gate.Doors.All(d => (d.LockReason != 0) == dark) &&
+                    (PlayerEvents.InteractingElevator?.GetInvocationList().Length ?? 0)==(dark ? 1 : 0), "surface locks isolated to Blackout");
+                Check(zombie || dark && enableSupport ? PlayerEvents.ReceivingVoiceMessage?.GetInvocationList().Length==1 :
+                    PlayerEvents.ReceivingVoiceMessage==null, "only Zombie owns round voice after lobby and rr");
+                if (zombie)
+                    Check(Round.IsLocked && Server.FriendlyFire && PlayerEvents.Hurt.GetInvocationList().Length==1 &&
+                        Player.List.Count(p=>p.Role==RoleTypeId.Scp0492)==1, "Zombie started once");
+                if (round==12)
+                {
+                    plugin.Disable();
+                    Check(Player.List.All(p => p.Role!=RoleTypeId.Scp0492 || p.Position.y!=60),
+                        "disable releases isolated zombies");
+                    Check(!Round.IsLocked && !Server.FriendlyFire && PlayerEvents.Hurt==null &&
+                        ServerEvents.RoundEnding==null && WarheadEvents.Starting==null,"disable in preparation");
+                    break;
+                }
+                if (round!=5 && round!=0) ServerEvents.RoundEnded(new());
             }
             // rr from the lobby or during a round can skip RoundEnded.
             ServerEvents.RoundRestarted();
             ServerEvents.RoundRestarted();
+            if (dark)
+                Check(Player.List.All(p => !p.GetEffect<Ensnared>().IsEnabled &&
+                    !p.GetEffect<Slowness>().IsEnabled && !p.GetEffect<MovementBoost>().IsEnabled &&
+                    !p.Items.OfType<FirearmItem>().Any()),
+                    "end and rr release active stun and remove devices");
+            Check(gate.Doors.All(d=>d.LockReason==0) && PlayerEvents.InteractingElevator==null && NetworkDiagnostics.InMessageEvent==null, "rr releases both landings");
+            Generator.List[0].Engaged=false;
             Round.IsRoundStarted=false;
             Step();
+            Check(!Round.IsLocked && !Server.FriendlyFire && PlayerEvents.Hurt==null &&
+                ServerEvents.GeneratorActivated==null && ServerEvents.RoundEnding==null &&
+                PlayerEvents.DryFiredWeapon==null && Scp939Events.Lunging==null &&
+                Scp914Events.ProcessingPickup==null && Scp079Events.Recontaining==null && Map.RoomLights[0].LightsEnabled, "mode cleanup including rr");
             Check(!Round.IsLobbyLocked && Sync.DefinedSettings.SequenceEqual(new[]{other}) &&
                 PlayerEvents.ReceivingVoiceMessage==null && Sync.ServerOnSettingValueReceived==null,
                 "no re-entry before scene replacement");
         }
-        Check(blackout.Starts==4 && blackout.Stops==4, "one Blackout cleanup per start");
+        Check(darkStarts==4 && Round.Ends==0, "no forced draw during role assignment");
         plugin.Disable();
         plugin.Disable();
         Check(StaticUnityMethods.OnUpdate==null && SceneManager.sceneLoaded==null &&
             ServerEvents.RoundRestarted==null && ServerEvents.RoundStarted==null &&
             ServerEvents.RoundStarting==null && ServerEvents.RoundEnded==null &&
             ServerEvents.WaitingForPlayers==null && PlayerEvents.ChangingRole==null, "disable cleanup");
-        Console.WriteLine("BUG-001 Classic/Blackout/rr/reload/late join regression tests OK");
+        Elevator.List.Remove(gate);
+        Console.WriteLine("BUG-001 Zombie/Classic/Blackout/rr/reload/late join regression tests OK (Support="+enableSupport+")");
     }
 }

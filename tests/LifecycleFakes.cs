@@ -1,4 +1,5 @@
 // Host boundaries for exercising the real Manual, LobbyController and ModeRegistry offline.
+using LabApi.Events.Handlers;
 // No Unity scene, network packets or native game process are created here.
 using System;
 using System.Collections.Generic;
@@ -17,12 +18,14 @@ internal static class StaticUnityMethods
 internal class ReferenceHub
 {
     public Player Player;
+    public Mirror.Coordinator interCoordinator = new();
+    public UnityEngine.Transform transform => new();
     public static bool TryGetHostHub(out ReferenceHub hub) { hub = new(); return true; }
 }
 namespace UnityEngine
 {
     static class Time { public static double realtimeSinceStartupAsDouble; public static float realtimeSinceStartup; }
-    enum KeyCode { None, O, L }
+    enum KeyCode { None, O, L, J, K, Alpha1, Alpha2, Alpha3, Alpha4, Alpha5 }
 }
 namespace UnityEngine.SceneManagement
 {
@@ -75,15 +78,18 @@ namespace LabApi.Loader
 {
     static class ConfigurationLoader
     {
+        public static WWQ.Modes.ZombieApocalypse.ZombieConfig ZombieOverride;
+        public static WWQ.Modes.Blackout.BlackoutConfig BlackoutOverride;
+        public static WWQ.Modes.Blackout.Support.SupportConfig SupportOverride = null;
         public static bool TryLoadConfig<T>(WWQ.Manual plugin,string file,out T config) where T:new()
-        { config = new(); return true; }
+        { config = ZombieOverride is T custom ? custom : BlackoutOverride is T dark ? dark : SupportOverride is T support ? support : new T(); return true; }
     }
 }
 namespace PlayerRoles
 {
-    enum RoleTypeId { Tutorial, Spectator, ClassD, Scp049, Scp096, Scp106, Scp173, Scp939, FacilityGuard, Scientist, ChaosRifleman }
-    enum RoleChangeReason { RoundStart, RemoteAdmin }
-    enum RoleSpawnFlags { All=3, AssignInventory=1 }
+    enum RoleTypeId { Tutorial, Spectator, ClassD, Scp049, Scp096, Scp106, Scp173, Scp939, Scp0492, None, Overwatch, FacilityGuard, Scientist, Scp079, ChaosRifleman }
+    enum RoleChangeReason { RoundStart, RemoteAdmin, Escaped }
+    enum RoleSpawnFlags { None=0, All=3, AssignInventory=1 }
     enum Team { Other, SCPs }
 }
 namespace PlayerRoles.RoleAssign
@@ -94,11 +100,12 @@ namespace LabApi.Features.Wrappers
 {
     static class Round
     {
-        public static bool IsLobbyLocked, IsRoundStarted;
-        public static void End(bool force) => throw new Exception("Unexpected forced end");
+        public static bool IsLobbyLocked, IsRoundStarted, IsLocked;
+        public static int Ends;
+        public static void End(bool force) => Ends++;
     }
-    static class Server { public static int MaxPlayers => 25; public static string ServerListName => "Server"; }
-    class Player
+    static class Server { public static bool FriendlyFire; public static int MaxPlayers => 25; public static string ServerListName => "Server"; }
+    partial class Player
     {
         public static readonly List<Player> List = new();
         public static IEnumerable<Player> ReadyList => List.Where(p=>p.IsReady);
@@ -124,15 +131,27 @@ namespace LabApi.Features.Wrappers
             GameCore.RoundStart.singleton.netIdentity.AddObserver(Connection);
         }
         public static Player Get(ReferenceHub hub) => hub.Player;
-        public void SetRole(RoleTypeId role, RoleChangeReason reason, RoleSpawnFlags flags) => Role=role;
+        public bool SimulateRoles, RefuseSwitch;
+        public void SetRole(RoleTypeId role, RoleChangeReason reason=RoleChangeReason.RemoteAdmin, RoleSpawnFlags flags=RoleSpawnFlags.All)
+        {
+            if (!SimulateRoles) { Role=role; return; }
+            var ev=new PlayerChangingRoleEventArgs{Player=this,NewRole=role,ChangeReason=reason,SpawnFlags=flags};
+            PlayerEvents.ChangingRole?.Invoke(ev);
+            if (!ev.IsAllowed || RefuseSwitch) return;
+            Role=ev.NewRole;
+            RoleBase=Role==RoleTypeId.Scp079 ? new PlayerRoles.PlayableScps.Scp079.Scp079Role() :
+                Role==RoleTypeId.Scp939 ? new PlayerRoles.PlayableScps.Scp939.Scp939Role() : new PlayerRoles.FirstPersonControl.FpcStandardRoleBase();
+            MaxHealth=100; Health=100;
+            PlayerEvents.ChangedRole?.Invoke(new(){Player=this});
+        }
         public void SendHint(string text, params object[] args) => Hint=text;
     }
 }
 namespace LabApi.Events.Arguments.PlayerEvents
 {
-    class PlayerChangingRoleEventArgs { public RoleChangeReason ChangeReason {get;set;} public RoleSpawnFlags SpawnFlags {get;set;} }
+    class PlayerChangingRoleEventArgs { public bool IsAllowed {get;set;} = true; public Player Player {get;set;} public RoleTypeId NewRole {get;set;} public RoleChangeReason ChangeReason {get;set;} public RoleSpawnFlags SpawnFlags {get;set;} }
     class PlayerLeftEventArgs { public Player Player {get;set;} }
-    class PlayerReceivingVoiceMessageEventArgs { public Player Player, Sender; public bool IsAllowed=true; }
+    class PlayerReceivingVoiceMessageEventArgs { public VoiceChat.Packet Message = new(); public Player Player, Sender; public bool IsAllowed=true; }
 }
 namespace LabApi.Events.Arguments.ServerEvents
 {
@@ -141,13 +160,13 @@ namespace LabApi.Events.Arguments.ServerEvents
 }
 namespace LabApi.Events.Handlers
 {
-    static class ServerEvents
+    static partial class ServerEvents
     {
         public static Action WaitingForPlayers, RoundStarted, RoundRestarted;
         public static Action<RoundStartingEventArgs> RoundStarting;
         public static Action<RoundEndedEventArgs> RoundEnded;
     }
-    static class PlayerEvents
+    static partial class PlayerEvents
     {
         public static Action<PlayerChangingRoleEventArgs> ChangingRole;
         public static Action<PlayerChangedRoleEventArgs> ChangedRole;
@@ -202,20 +221,5 @@ namespace WWQ
             LabApi.Events.Handlers.ServerEvents.RoundStarting(ev);
             return ev.IsAllowed;
         }
-    }
-}
-namespace WWQ.Modes.Blackout
-{
-    class BlackoutMode : GameMode
-    {
-        public int Starts, Stops;
-        public BlackoutMode(Manual plugin) {}
-        internal override string Name => "Blackout";
-        internal override string Info => Name;
-        internal override bool StrictRoster => true;
-        internal override Dictionary<string,string> Prepare(string[] users,Random rng,ISet<string> optedOut) =>
-            BlackoutRoster.Make(Plan,users,rng,optedOut,1);
-        internal override void Start(Player[] players) => Starts++;
-        internal override void Stop() => Stops++;
     }
 }
